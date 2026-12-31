@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* Exact warm coffee-shop palette matched to the provided visual reference */
+  --color-cream: #F7F1E9;
+  --color-sand: #E7D5C2;
+  --color-latte: #E7D7C5;
+  --color-espresso: #4B2B17;
+  --color-espresso-dark: #2B170B;
+  --color-espresso-hover: #3B2111;
+  --color-caramel: #A95A18;
+  --color-caramel-light: #B86A28;
+  --color-caramel-dark: #6E3310;
+  --color-caramel-hover: #8E4A12;
+  --color-ink: #1E130B;
+  --color-muted: #5C483B;
+  --color-hairline: #D4C2AE;
+  --color-paper: #FDFBF8;
+  --color-whatsapp: #19613E;
+  --color-whatsapp-hover: #124C30;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-caramel);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Farmer and Sons Cafe",
+  "description": "Farmer and Sons Cafe on Prana Resorts Rd, Ravet, Pimpri-Chinchwad. Explore our café menu, get Google Maps directions, call us, or connect directly on WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
