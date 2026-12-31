@@ -1,71 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Pencil, RotateCcw, Save, X } from 'lucide-react';
-import {
-  CAFE_CONFIG,
-  DEFAULT_MENU_SLOTS,
-  type EditableMenuSlot,
-  buildWhatsAppUrl,
-} from '../config/cafeConfig';
+import { CAFE_CONFIG, DEFAULT_MENU_SLOTS, buildWhatsAppUrl } from '../config/cafeConfig';
 import { CafeMark } from './CafeMark';
 import { SafeImage } from './SafeImage';
 
-const STORAGE_KEY = 'farmer-and-sons-editable-menu-v1';
-
 export function MenuSection() {
-  const [slots, setSlots] = useState<EditableMenuSlot[]>(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as EditableMenuSlot[];
-        if (Array.isArray(parsed) && parsed.length === 4) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Fallback to default editable slots
-    }
-    return DEFAULT_MENU_SLOTS;
-  });
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState<EditableMenuSlot[]>(slots);
-  const [savedNotice, setSavedNotice] = useState(false);
-
-  useEffect(() => {
-    setDraft(slots);
-  }, [slots]);
-
-  const handleFieldChange = (
-    index: number,
-    field: 'title' | 'subtitle' | 'priceLabel',
-    value: string
-  ) => {
-    setDraft((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
-    );
-  };
-
-  const handleSave = () => {
-    setSlots(draft);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-    } catch {
-      // Ignore storage quota errors
-    }
-    setIsEditing(false);
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 2600);
-  };
-
-  const handleReset = () => {
-    setSlots(DEFAULT_MENU_SLOTS);
-    setDraft(DEFAULT_MENU_SLOTS);
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-  };
+  const slots = DEFAULT_MENU_SLOTS;
 
   return (
     <section id="menu" className="bg-cream py-16 sm:py-20">
@@ -109,18 +47,6 @@ export function MenuSection() {
               >
                 Call Now
               </a>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-muted">
-              <button
-                type="button"
-                onClick={() => setIsEditing((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 font-semibold text-caramel hover:underline cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-                <span>{isEditing ? 'Close Menu Editor' : 'Edit Menu Slots'}</span>
-              </button>
-              {savedNotice && <span className="text-whatsapp font-medium">Saved locally</span>}
             </div>
           </div>
 
@@ -169,81 +95,11 @@ export function MenuSection() {
 
             <p className="mt-4 text-xs text-muted text-center sm:text-left">
               Representative photographs shown · No menu items or prices have been invented.
-              Replace slots using &ldquo;Edit Menu Slots&rdquo; or in{' '}
+              Replace slots in{' '}
               <code className="font-medium text-ink">src/config/cafeConfig.ts</code>.
             </p>
           </div>
         </div>
-
-        {/* Optional Owner-Editable Menu Drawer */}
-        {isEditing && (
-          <div className="mt-10 p-6 sm:p-8 rounded-2xl bg-paper border border-hairline">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-hairline">
-              <div>
-                <h3 className="font-display text-xl font-bold text-ink">
-                  Customize Menu Showcase Slots
-                </h3>
-                <p className="text-sm text-muted mt-0.5">
-                  Changes preview immediately and save to your browser. Update{' '}
-                  <code className="text-ink font-medium">DEFAULT_MENU_SLOTS</code> in{' '}
-                  <code className="text-ink font-medium">src/config/cafeConfig.ts</code> to
-                  publish permanently.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                aria-label="Close editor"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-hairline text-ink hover:bg-cream transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {draft.map((slot, index) => (
-                <div key={slot.id} className="space-y-2.5">
-                  <p className="text-xs font-semibold text-caramel">Slot {index + 1}</p>
-                  <input
-                    type="text"
-                    value={slot.title}
-                    onChange={(e) => handleFieldChange(index, 'title', e.target.value)}
-                    placeholder="Item or category name"
-                    aria-label={`Slot ${index + 1} title`}
-                    className="w-full px-3 py-2 rounded-lg border border-hairline bg-cream/60 text-sm text-ink focus:border-caramel"
-                  />
-                  <input
-                    type="text"
-                    value={slot.subtitle}
-                    onChange={(e) => handleFieldChange(index, 'subtitle', e.target.value)}
-                    placeholder="Short description or price"
-                    aria-label={`Slot ${index + 1} subtitle`}
-                    className="w-full px-3 py-2 rounded-lg border border-hairline bg-cream/60 text-sm text-ink focus:border-caramel"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleSave}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-espresso text-white text-sm font-semibold hover:bg-espresso-hover transition-colors cursor-pointer"
-              >
-                <Save className="w-4 h-4" aria-hidden="true" />
-                <span>Save Preview</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-hairline text-ink text-sm font-medium hover:bg-cream transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                <span>Reset Defaults</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
